@@ -21,7 +21,6 @@ class Button():
     def checkMousePos(self, pos):
         return pos[0] in range(self.rect.left, self.rect.right) and\
 			 pos[1] in range(self.rect.top, self.rect.bottom)
-
     def changeColor(self, pos):
         if pos[0] in range(self.rect.left, self.rect.right) and\
             pos[1] in range(self.rect.top, self.rect.bottom):
