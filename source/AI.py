@@ -4,7 +4,7 @@ import source.utils as utils
 
 sys.setrecursionlimit(1500)
 
-N = 15 # board size 15x15
+N = 15 # kích thước 15x15
 
 class GomokuAI():
     def __init__(self, depth=3):
@@ -12,8 +12,10 @@ class GomokuAI():
         self.boardMap = [[0 for j in range(N)] for i in range(N)]
         self.currentI = -1
         self.currentJ = -1
-        self.nextBound = {} # to store possible moves to be checked (i,j)
-        self.boardValue = 0 
+        self.nextBound = {} #  lưu trữ những nút có thể đi đã được check(i,j)
+        self.boardValue = 0
+        self.minimax_count = 0
+        self.ab_count = 0 
 
         self.turn = 0 
         self.lastPlayed = 0
@@ -76,7 +78,7 @@ class GomokuAI():
     def countDirection(self, i, j, xdir, ydir, state):
         count = 0
         # look for 4 more steps on a certain direction
-        for step in range(1, 5): 
+        for step in range(1, 4): 
             if xdir != 0 and (j + xdir*step < 0 or j + xdir*step >= N): # ensure move inside the board
                 break
             if ydir != 0 and (i + ydir*step < 0 or i + ydir*step >= N):
@@ -87,7 +89,7 @@ class GomokuAI():
                 break
         return count
 
-    # Check whether there are 5 pieces connected (in all 4 directions)
+    # kiểm tra trạng thái thắng chưa (4 quân liên tiếp ở mọi hướng)
     def isFour(self, i, j, state):
         # 4 directions: horizontal, vertical, 2 diagonals
         directions = [[(-1, 0), (1, 0)], \
@@ -214,7 +216,7 @@ class GomokuAI():
 
     ### MiniMax algorithm with AlphaBeta Pruning ###
     def alphaBetaPruning(self, depth, board_value, bound, alpha, beta, maximizingPlayer):
-
+        self.ab_count += 1
         if depth <= 0 or (self.checkResult() != None):
             return  board_value # Static evaluation
         
@@ -306,6 +308,50 @@ class GomokuAI():
             # Update Transposition Table
             utils.update_TTable(self.TTable, self.rollingHash, min_val, depth)
 
+            return min_val
+        # Thêm biến đếm số trạng thái vào __init__
+
+
+    def minimax(self, depth, board_value, bound, maximizingPlayer):
+        """Minimax thuần, không cắt nhánh - để đo đạc so sánh"""
+        self.minimax_count += 1  # đếm số trạng thái đã xét
+        
+        if depth <= 0 or (self.checkResult() != None):
+            return board_value
+        
+        if maximizingPlayer:
+            max_val = -math.inf
+            for child in self.childNodes(bound):
+                i, j = child[0], child[1]
+                new_bound = dict(bound)
+                new_val = self.evaluate(i, j, board_value, 1, new_bound)
+                self.boardMap[i][j] = 1
+                self.updateBound(i, j, new_bound)
+                eval = self.minimax(depth-1, new_val, new_bound, False)
+                if eval > max_val:
+                    max_val = eval
+                    if depth == self.depth:
+                        self.currentI = i
+                        self.currentJ = j
+                self.boardMap[i][j] = 0
+                del new_bound
+            return max_val
+        else:
+            min_val = math.inf
+            for child in self.childNodes(bound):
+                i, j = child[0], child[1]
+                new_bound = dict(bound)
+                new_val = self.evaluate(i, j, board_value, -1, new_bound)
+                self.boardMap[i][j] = -1
+                self.updateBound(i, j, new_bound)
+                eval = self.minimax(depth-1, new_val, new_bound, True)
+                if eval < min_val:
+                    min_val = eval
+                    if depth == self.depth:
+                        self.currentI = i
+                        self.currentJ = j
+                self.boardMap[i][j] = 0
+                del new_bound
             return min_val
 
     # Set the first move of the AI in (7,7) the center of the board
