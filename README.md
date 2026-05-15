@@ -1,4 +1,4 @@
-# TrinhMinhDuc_CaroAI_gomoku
+# Cờ Caro-GomokuAI (Người vs Máy)
 
 Chương trình chơi **cờ Caro (Gomoku)** giữa người và máy, sử dụng thuật toán **Minimax** và **Alpha-Beta Pruning** để AI lựa chọn nước đi. Được phát triển trong khuôn khổ bài tập lập trình môn Cơ sở Trí tuệ Nhân tạo.
 
@@ -56,10 +56,10 @@ matplotlib==3.9.0
 
 Cài đặt tất cả thư viện bằng lệnh:
 
-pip install -r requirements.txt
+
 
 ```
-
+pip install -r requirements.txt
 ---
 
 ## Hướng dẫn chạy
@@ -86,6 +86,7 @@ Sau đó lựa chọn màu quân cờ và thực hiện chơi
 - Transposition Table (Zobrist Hashing): lưu kết quả đã tính cho trạng thái bàn cờ (qua mã băm Zobrist), tránh tính lại khi gặp cùng trạng thái ở nhiều đường duyệt.
 
 **Hạn chế hiện tại:**
+- Nước đầu tiên luôn là (7, 7) và chưa có giới hạn thời gian cho trò chơi
 - Hàm đánh giá chưa phân biệt ưu tiên giữa tấn công và phòng thủ trong mọi tình huống.
 - Ở độ sâu cao (≥ 4), thời gian chạy Minimax thuần trở nên không thực tế.
 - Danh sách nước đi (`nextBound`) vẫn có thể còn nhiều ô không cần thiết.
@@ -94,7 +95,6 @@ Sau đó lựa chọn màu quân cờ và thực hiện chơi
 
 ---
 
-## Tác giả
 
 **Trịnh Minh Đức**  
 Bài tập lập trình 1 — Cờ Caro — Lớp Cơ sở Trí tuệ Nhân tạo
